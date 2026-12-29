@@ -3,17 +3,8 @@ guid: 655ef043d7339ef46851fbf86439ad90
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -7029612161600600073
+      213: -2153393253946868807
     second: chopped_herbs_0
-  - first:
-      213: 5536960111516582303
-    second: chopped_herbs_1
-  - first:
-      213: 8268671293554439587
-    second: chopped_herbs_2
-  - first:
-      213: -1128298438466411269
-    second: chopped_herbs_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -139,75 +130,9 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 56
-        width: 32
-        height: 34
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 7f7c707cbfcc17e90800000000000000
-      internalID: -7029612161600600073
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: chopped_herbs_1
-      rect:
-        serializedVersion: 2
-        x: 34
-        y: 5
-        width: 110
-        height: 96
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f910476a2eb37dc40800000000000000
-      internalID: 5536960111516582303
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: chopped_herbs_2
-      rect:
-        serializedVersion: 2
-        x: 137
-        y: 34
-        width: 32
-        height: 34
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 3a538c07bb830c270800000000000000
-      internalID: 8268671293554439587
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: chopped_herbs_3
-      rect:
-        serializedVersion: 2
-        x: 19
         y: 0
-        width: 41
-        height: 32
+        width: 234
+        height: 130
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -216,8 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: bf4e4965c8a7750f0800000000000000
-      internalID: -1128298438466411269
+      spriteID: 920f4e8633693db47280cac508000000
+      internalID: -2153393253946868807
       vertices: []
       indices: 
       edges: []
@@ -236,10 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      chopped_herbs_0: -7029612161600600073
-      chopped_herbs_1: 5536960111516582303
-      chopped_herbs_2: 8268671293554439587
-      chopped_herbs_3: -1128298438466411269
+      chopped_herbs_0: -2153393253946868807
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

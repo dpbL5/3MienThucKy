@@ -3,29 +3,8 @@ guid: ad2e86d3844f5e74fac0ff15b9182521
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4840353033657869546
-    second: NGUYEN LIEU_0
-  - first:
-      213: -1217047939325939431
-    second: NGUYEN LIEU_1
-  - first:
-      213: -8971227771756107890
-    second: NGUYEN LIEU_2
-  - first:
-      213: 4466800847596765745
-    second: NGUYEN LIEU_3
-  - first:
-      213: -8737243860200251831
-    second: NGUYEN LIEU_4
-  - first:
-      213: 1923277138136697202
-    second: NGUYEN LIEU_5
-  - first:
-      213: 5236213283693315678
-    second: NGUYEN LIEU_6
-  - first:
-      213: 3634485421126713188
-    second: NGUYEN LIEU_7
+      213: 7890427225399133712
+    second: NGUYEN_LIEU_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -147,12 +126,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: NGUYEN LIEU_0
+      name: NGUYEN_LIEU_0
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 30
+        width: 286
         height: 37
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -162,162 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 61b9659af8c93dcb0800000000000000
-      internalID: -4840353033657869546
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: NGUYEN LIEU_1
-      rect:
-        serializedVersion: 2
-        x: 30
-        y: 0
-        width: 30
-        height: 37
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9113bdde85d2c1fe0800000000000000
-      internalID: -1217047939325939431
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: NGUYEN LIEU_2
-      rect:
-        serializedVersion: 2
-        x: 59
-        y: 0
-        width: 27
-        height: 37
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e87ab598fdbcf7380800000000000000
-      internalID: -8971227771756107890
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: NGUYEN LIEU_3
-      rect:
-        serializedVersion: 2
-        x: 85
-        y: 0
-        width: 57
-        height: 37
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 1324b6b64b34dfd30800000000000000
-      internalID: 4466800847596765745
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: NGUYEN LIEU_4
-      rect:
-        serializedVersion: 2
-        x: 142
-        y: 0
-        width: 31
-        height: 37
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 94e1dc440031fb680800000000000000
-      internalID: -8737243860200251831
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: NGUYEN LIEU_5
-      rect:
-        serializedVersion: 2
-        x: 190
-        y: 0
-        width: 24
-        height: 37
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 279844ffd5ad0ba10800000000000000
-      internalID: 1923277138136697202
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: NGUYEN LIEU_6
-      rect:
-        serializedVersion: 2
-        x: 212
-        y: 0
-        width: 48
-        height: 37
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e56c8b62d34caa840800000000000000
-      internalID: 5236213283693315678
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: NGUYEN LIEU_7
-      rect:
-        serializedVersion: 2
-        x: 260
-        y: 0
-        width: 26
-        height: 37
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 46ff793fb39407230800000000000000
-      internalID: 3634485421126713188
+      spriteID: 4210af780e542e257ecad0e508000000
+      internalID: 7890427225399133712
       vertices: []
       indices: 
       edges: []
@@ -336,14 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      NGUYEN LIEU_0: -4840353033657869546
-      NGUYEN LIEU_1: -1217047939325939431
-      NGUYEN LIEU_2: -8971227771756107890
-      NGUYEN LIEU_3: 4466800847596765745
-      NGUYEN LIEU_4: -8737243860200251831
-      NGUYEN LIEU_5: 1923277138136697202
-      NGUYEN LIEU_6: 5236213283693315678
-      NGUYEN LIEU_7: 3634485421126713188
+      NGUYEN_LIEU_0: 7890427225399133712
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

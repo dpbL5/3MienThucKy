@@ -1,16 +1,10 @@
 fileFormatVersion: 2
-guid: a5abc30eae6951dd1a0870450c4d2abb
+guid: 14c6e749fdde34766d15357e7e904ec5
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4646280560706796013
+      213: 4018488611506020445
     second: "Ph\u1EDF b\xF2_0"
-  - first:
-      213: 8834130014538029574
-    second: "Ph\u1EDF b\xF2_1"
-  - first:
-      213: 8842792318505943014
-    second: "Ph\u1EDF b\xF2_2"
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -115,19 +109,6 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -136,30 +117,8 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 0
-        y: 1
-        width: 58
-        height: 83
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 316c4447278158fb0800000000000000
-      internalID: -4646280560706796013
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: "Ph\u1EDF b\xF2_1"
-      rect:
-        serializedVersion: 2
-        x: 58
         y: 0
-        width: 153
+        width: 380
         height: 108
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -169,30 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 60ad7286172299a70800000000000000
-      internalID: 8834130014538029574
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: "Ph\u1EDF b\xF2_2"
-      rect:
-        serializedVersion: 2
-        x: 244
-        y: 0
-        width: 136
-        height: 107
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6ef791733c8e7ba70800000000000000
-      internalID: 8842792318505943014
+      spriteID: 169cdd10899507e10800000000000000
+      internalID: 4018488611506020445
       vertices: []
       indices: 
       edges: []
@@ -211,9 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "Ph\u1EDF b\xF2_0": -4646280560706796013
-      "Ph\u1EDF b\xF2_1": 8834130014538029574
-      "Ph\u1EDF b\xF2_2": 8842792318505943014
+      "Ph\u1EDF b\xF2_0": 4018488611506020445
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

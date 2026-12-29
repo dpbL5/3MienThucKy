@@ -3,11 +3,8 @@ guid: 6483444c12eb34b4c841db938b6b5b9e
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -3410797722815777778
+      213: 627156077425695341
     second: vibration_slider2_0
-  - first:
-      213: 8112896852235421196
-    second: vibration_slider2_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -121,7 +118,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 578
+        width: 580
         height: 52
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -131,30 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: e04bad2da896aa0d0800000000000000
-      internalID: -3410797722815777778
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: vibration_slider2_1
-      rect:
-        serializedVersion: 2
-        x: 572
-        y: 4
-        width: 8
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c0680e004bcc69070800000000000000
-      internalID: 8112896852235421196
+      spriteID: 8a859dbf83d14e4af646835508000000
+      internalID: 627156077425695341
       vertices: []
       indices: 
       edges: []
@@ -173,8 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      vibration_slider2_0: -3410797722815777778
-      vibration_slider2_1: 8112896852235421196
+      vibration_slider2_0: 627156077425695341
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

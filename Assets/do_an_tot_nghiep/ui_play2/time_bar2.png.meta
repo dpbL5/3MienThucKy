@@ -3,11 +3,8 @@ guid: 4d144a9adb9612d43afa3925d6b3f840
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 3625174860249496330
+      213: 3960664432076031721
     second: time_bar2_0
-  - first:
-      213: -6213941157429453453
-    second: time_bar2_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -134,7 +131,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 578
+        width: 580
         height: 52
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -144,30 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a0bf8d114553f4230800000000000000
-      internalID: 3625174860249496330
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: time_bar2_1
-      rect:
-        serializedVersion: 2
-        x: 572
-        y: 4
-        width: 8
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 37ddc30b075a3c9a0800000000000000
-      internalID: -6213941157429453453
+      spriteID: e6462a4466b8ccaf56231e2e08000000
+      internalID: 3960664432076031721
       vertices: []
       indices: 
       edges: []
@@ -186,8 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      time_bar2_0: 3625174860249496330
-      time_bar2_1: -6213941157429453453
+      time_bar2_0: 3960664432076031721
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

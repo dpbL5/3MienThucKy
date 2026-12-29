@@ -3,14 +3,8 @@ guid: f422aa822c9038c4eb6110c8428788b3
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 314725746338704250
+      213: 4962630345340731146
     second: dialogue_box_0
-  - first:
-      213: -2548255888982529342
-    second: dialogue_box_1
-  - first:
-      213: 540234496075456319
-    second: dialogue_box_2
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -124,8 +118,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1722
-        height: 320
+        width: 1810
+        height: 421
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -134,52 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: a7b203816612e5400800000000000000
-      internalID: 314725746338704250
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dialogue_box_1
-      rect:
-        serializedVersion: 2
-        x: 222
-        y: 313
-        width: 62
-        height: 50
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2ca266c25c6c2acd0800000000000000
-      internalID: -2548255888982529342
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: dialogue_box_2
-      rect:
-        serializedVersion: 2
-        x: 1716
-        y: 274
-        width: 94
-        height: 147
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f3f5df1796c4f7700800000000000000
-      internalID: 540234496075456319
+      spriteID: d5c46032f0a91c7dcae205d708000000
+      internalID: 4962630345340731146
       vertices: []
       indices: 
       edges: []
@@ -198,9 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      dialogue_box_0: 314725746338704250
-      dialogue_box_1: -2548255888982529342
-      dialogue_box_2: 540234496075456319
+      dialogue_box_0: 4962630345340731146
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

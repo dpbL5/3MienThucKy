@@ -3,11 +3,8 @@ guid: 089eb083a566cad49b7c286b1653d500
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5750220578182518279
+      213: -8837593547223282498
     second: sound_volume_slider2_0
-  - first:
-      213: -3588904744713545932
-    second: sound_volume_slider2_1
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -121,7 +118,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 578
+        width: 580
         height: 52
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -131,30 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 9f92a41a9dc1330b0800000000000000
-      internalID: -5750220578182518279
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: sound_volume_slider2_1
-      rect:
-        serializedVersion: 2
-        x: 572
-        y: 4
-        width: 8
-        height: 11
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 43792a64626a13ec0800000000000000
-      internalID: -3588904744713545932
+      spriteID: f1c2449cefc9f509595665b108000000
+      internalID: -8837593547223282498
       vertices: []
       indices: 
       edges: []
@@ -173,8 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      sound_volume_slider2_0: -5750220578182518279
-      sound_volume_slider2_1: -3588904744713545932
+      sound_volume_slider2_0: -8837593547223282498
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

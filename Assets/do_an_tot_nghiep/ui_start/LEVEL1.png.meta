@@ -3,23 +3,8 @@ guid: 6171cb528661ad044b909b35c546cf07
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 7096670327494543431
+      213: 3664867048642387707
     second: LEVEL1_0
-  - first:
-      213: -419203692120380820
-    second: LEVEL1_1
-  - first:
-      213: -3952252171117789581
-    second: LEVEL1_2
-  - first:
-      213: 1173241761932323008
-    second: LEVEL1_3
-  - first:
-      213: 7466156914526233737
-    second: LEVEL1_4
-  - first:
-      213: 7363537302593304686
-    second: LEVEL1_5
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -133,7 +118,7 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 44
+        width: 288
         height: 71
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -143,118 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 7480e5620107c7260800000000000000
-      internalID: 7096670327494543431
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: LEVEL1_1
-      rect:
-        serializedVersion: 2
-        x: 44
-        y: 1
-        width: 46
-        height: 70
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c6ae1aa8670be2af0800000000000000
-      internalID: -419203692120380820
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: LEVEL1_2
-      rect:
-        serializedVersion: 2
-        x: 90
-        y: 0
-        width: 61
-        height: 71
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 37ef1cd1797c629c0800000000000000
-      internalID: -3952252171117789581
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: LEVEL1_3
-      rect:
-        serializedVersion: 2
-        x: 152
-        y: 1
-        width: 46
-        height: 70
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 0c821a79a21384010800000000000000
-      internalID: 1173241761932323008
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: LEVEL1_4
-      rect:
-        serializedVersion: 2
-        x: 200
-        y: 0
-        width: 45
-        height: 71
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 984a9a7082e1d9760800000000000000
-      internalID: 7466156914526233737
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: LEVEL1_5
-      rect:
-        serializedVersion: 2
-        x: 244
-        y: 0
-        width: 44
-        height: 71
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e68796bb92a803660800000000000000
-      internalID: 7363537302593304686
+      spriteID: 788043790d26229456bc120d08000000
+      internalID: 3664867048642387707
       vertices: []
       indices: 
       edges: []
@@ -273,12 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      LEVEL1_0: 7096670327494543431
-      LEVEL1_1: -419203692120380820
-      LEVEL1_2: -3952252171117789581
-      LEVEL1_3: 1173241761932323008
-      LEVEL1_4: 7466156914526233737
-      LEVEL1_5: 7363537302593304686
+      LEVEL1_0: 3664867048642387707
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

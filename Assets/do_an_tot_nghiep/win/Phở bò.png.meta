@@ -3,14 +3,8 @@ guid: 01d9c0fe89a05fe4987f19ab5658c758
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -4646280560706796013
-    second: "Ph\u1EDF b\xF2_0"
-  - first:
-      213: 8834130014538029574
-    second: "Ph\u1EDF b\xF2_1"
-  - first:
-      213: 8842792318505943014
-    second: "Ph\u1EDF b\xF2_2"
+      213: 452289715367244923
+    second: Pho_bo_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -132,34 +126,12 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "Ph\u1EDF b\xF2_0"
+      name: Pho_bo_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 1
-        width: 58
-        height: 83
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 316c4447278158fb0800000000000000
-      internalID: -4646280560706796013
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: "Ph\u1EDF b\xF2_1"
-      rect:
-        serializedVersion: 2
-        x: 58
         y: 0
-        width: 153
+        width: 380
         height: 108
       alignment: 0
       pivot: {x: 0, y: 0}
@@ -169,30 +141,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 60ad7286172299a70800000000000000
-      internalID: 8834130014538029574
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: "Ph\u1EDF b\xF2_2"
-      rect:
-        serializedVersion: 2
-        x: 244
-        y: 0
-        width: 136
-        height: 107
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6ef791733c8e7ba70800000000000000
-      internalID: 8842792318505943014
+      spriteID: 0b5f6675e9efe27985df371c08000000
+      internalID: 452289715367244923
       vertices: []
       indices: 
       edges: []
@@ -211,9 +161,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "Ph\u1EDF b\xF2_0": -4646280560706796013
-      "Ph\u1EDF b\xF2_1": 8834130014538029574
-      "Ph\u1EDF b\xF2_2": 8842792318505943014
+      Pho_bo_0: 452289715367244923
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

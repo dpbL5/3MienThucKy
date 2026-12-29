@@ -1,9 +1,9 @@
 fileFormatVersion: 2
-guid: 879f5b7b09fd51cad974050f11e4d72a
+guid: d446d39e560003b32ddd5944bb37503a
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -6488192796813010071
+      213: 2609413407295358578
     second: dish_result_popup_0
   externalObjects: {}
   serializedVersion: 13
@@ -109,19 +109,6 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -131,8 +118,8 @@ TextureImporter:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 1334
-        height: 912
+        width: 1178
+        height: 814
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -141,8 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 96b56b7f60f45f5a0800000000000000
-      internalID: -6488192796813010071
+      spriteID: 246bf83c4a4db2d10800000000000000
+      internalID: 2609413407295358578
       vertices: []
       indices: 
       edges: []
@@ -161,7 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      dish_result_popup_0: -6488192796813010071
+      dish_result_popup_0: 2609413407295358578
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
