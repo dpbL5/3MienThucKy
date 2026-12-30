@@ -126,6 +126,79 @@ public static class SceneCaptureTool
         return "captured: " + string.Join(", ", captured);
     }
 
+    public static string CapturePlayStages()
+    {
+        Directory.CreateDirectory(outDir);
+        var captured = new List<string>();
+        Action<string> add = s => captured.Add(s);
+
+        EditorSceneManager.OpenScene("Assets/Scenes/Play.unity", OpenSceneMode.Single);
+        CaptureOne("stage1_initial.png", null, sc =>
+        {
+            foreach (var n in new[] { "Water2", "Noodles", "BeefInPot", "BeefCookedInPot", "HerbsInPot", "ChoppedHerbs", "ChiliInPot", "PepperInPot", "SaltInPot" })
+            {
+                var t = FindDeep(sc, n); if (t != null) t.gameObject.SetActive(false);
+            }
+        });
+        add("stage1_initial");
+
+        EditorSceneManager.OpenScene("Assets/Scenes/Play.unity", OpenSceneMode.Single);
+        CaptureOne("stage2_beef_raw.png", null, sc =>
+        {
+            foreach (var n in new[] { "Water2", "BeefCookedInPot", "HerbsInPot", "ChoppedHerbs", "ChiliInPot", "PepperInPot", "SaltInPot" })
+            {
+                var t = FindDeep(sc, n); if (t != null) t.gameObject.SetActive(false);
+            }
+            foreach (var n in new[] { "Water", "Noodles", "BeefInPot" })
+            {
+                var t = FindDeep(sc, n); if (t != null) t.gameObject.SetActive(true);
+            }
+        });
+        add("stage2_beef_raw");
+
+        EditorSceneManager.OpenScene("Assets/Scenes/Play.unity", OpenSceneMode.Single);
+        CaptureOne("stage3_salted.png", null, sc =>
+        {
+            foreach (var n in new[] { "BeefCookedInPot", "HerbsInPot", "ChoppedHerbs", "ChiliInPot", "PepperInPot", "SaltInPot" })
+            {
+                var t = FindDeep(sc, n); if (t != null) t.gameObject.SetActive(false);
+            }
+            foreach (var n in new[] { "Water2", "Noodles", "BeefInPot" })
+            {
+                var t = FindDeep(sc, n); if (t != null) t.gameObject.SetActive(true);
+            }
+        });
+        add("stage3_salted");
+
+        EditorSceneManager.OpenScene("Assets/Scenes/Play.unity", OpenSceneMode.Single);
+        CaptureOne("stage4_cooked.png", null, sc =>
+        {
+            foreach (var n in new[] { "Water", "BeefInPot", "HerbsInPot", "ChoppedHerbs", "ChiliInPot", "PepperInPot", "SaltInPot" })
+            {
+                var t = FindDeep(sc, n); if (t != null) t.gameObject.SetActive(false);
+            }
+            foreach (var n in new[] { "Water2", "Noodles", "BeefCookedInPot" })
+            {
+                var t = FindDeep(sc, n); if (t != null) t.gameObject.SetActive(true);
+            }
+        });
+        add("stage4_cooked");
+
+        EditorSceneManager.OpenScene("Assets/Scenes/Play.unity", OpenSceneMode.Single);
+        CaptureOne("stage5_full.png", null, sc =>
+        {
+            var water = FindDeep(sc, "Water"); if (water != null) water.gameObject.SetActive(false);
+            foreach (var n in new[] { "Water2", "Noodles", "BeefCookedInPot", "HerbsInPot", "ChoppedHerbs", "ChiliInPot", "PepperInPot", "SaltInPot" })
+            {
+                var t = FindDeep(sc, n); if (t != null) t.gameObject.SetActive(true);
+            }
+        });
+        add("stage5_full");
+
+        EditorSceneManager.OpenScene("Assets/Scenes/Home.unity", OpenSceneMode.Single);
+        return "captured: " + string.Join(", ", captured);
+    }
+
     public static string CaptureInventoryBase()
     {
         Directory.CreateDirectory(outDir);

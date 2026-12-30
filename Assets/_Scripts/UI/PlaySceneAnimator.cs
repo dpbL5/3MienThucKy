@@ -43,7 +43,7 @@ public class PlaySceneAnimator : MonoBehaviour
                 {
                     continue;
                 }
-                bobItems.Add(new BobItem
+                var item = new BobItem
                 {
                     target = rt,
                     basePos = rt.anchoredPosition,
@@ -52,7 +52,21 @@ public class PlaySceneAnimator : MonoBehaviour
                     amp = 2f + (i % 3) * 1.5f,
                     angle = 1.5f + (i % 2),
                     speed = 1.4f + (i % 3) * 0.2f
-                });
+                };
+                bobItems.Add(item);
+
+                var pairName = names[i] == "Water2" ? "Water" : names[i] == "BeefInPot" ? "BeefCookedInPot" : null;
+                if (pairName != null)
+                {
+                    var pair = playUi.Find(pairName) as RectTransform;
+                    if (pair != null)
+                    {
+                        item.target = pair;
+                        item.basePos = pair.anchoredPosition;
+                        item.baseRot = pair.localRotation;
+                        bobItems.Add(item);
+                    }
+                }
             }
             panelArrow = playUi.Find("PanelArrow") as RectTransform;
             if (panelArrow != null)

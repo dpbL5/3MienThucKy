@@ -581,16 +581,19 @@ public static class SceneBuilder
         AddSprite(null, "restaurant_building_01_0", "home/restaurant_building_01.png", 273, 127, -1f, 0);
         AddSprite(null, "restaurant_building_02_0", "home/restaurant_building_02.png", 1243, 65, -1f, 0);
         AddSprite(null, "restaurant_building_03_0", "home/restaurant_building_03.png", 811, 530, -1f, 0);
+        AddSprite(null, "menu_0", "home/menu.png", 777.5f, 260.5f, -2f, 0);
+        AddSprite(null, "menu_2", "home/menu.png", 1268.5f, 664.5f, -2f, 0);
+        AddSprite(null, "menu_3", "home/menu.png", 1588.5f, 217.5f, -2f, 0);
 
         CreateEventSystem();
         var ui = CreateUIManager();
         var canvas = CreateCanvas();
 
-        // click zones over restaurants to open Menu modal
-        var zones = CreateStretchRoot(canvas.transform, "BuildingClickZones");
-        var zone1 = AddHitButton(zones, "MenuZone_Building01", 340, 250, 500, 440);
-        var zone2 = AddHitButton(zones, "MenuZone_Building02", 1260, 220, 450, 370);
-        var zone3 = AddHitButton(zones, "MenuZone_Building03", 890, 610, 410, 370);
+        // click zones over menu signs to open Menu modal
+        var zones = CreateStretchRoot(canvas.transform, "MenuClickZones");
+        var zone0 = AddHitButton(zones, "MenuButton_0", 757, 237, 260, 300);
+        var zone2 = AddHitButton(zones, "MenuButton_2", 1248, 641, 260, 300);
+        var zone3 = AddHitButton(zones, "MenuButton_3", 1568, 194, 260, 300);
 
         var hud = CreateStretchRoot(canvas.transform, "HomeHUD");
         hud.gameObject.AddComponent<HudIntroAnimator>();
@@ -626,7 +629,7 @@ public static class SceneBuilder
         WireModal(gearBtn, ui, settingsModal);
         WireModal(invBtn, ui, inventoryModal);
         WireModal(shopBtn, ui, shopModal);
-        WireModal(zone1, ui, menuModal);
+        WireModal(zone0, ui, menuModal);
         WireModal(zone2, ui, menuModal);
         WireModal(zone3, ui, menuModal);
 
@@ -725,7 +728,7 @@ public static class SceneBuilder
         AddImage(root, "ArrowIcon", "ui_play/arrow_icon.png", 288, 707, 88, 57);
         var skipBtn = AddButton(root, "SkipButton", "ui_play/skip_button.png", 1628, 64, 157, 153);
         WireScene(skipBtn, ui, "Play");
-        var dialogueText = AddTmp(root, "DialogueText", "", fontLib, 48f, new Color(0.35f, 0.20f, 0.13f, 1f), 330f, 800f, 1320f, 220f, false, 48f, 48f);
+        var dialogueText = AddTmp(root, "DialogueText", "", fontBaloo, 48f, new Color(0.35f, 0.20f, 0.13f, 1f), 330f, 800f, 1320f, 220f, false, 48f, 48f);
         var dialogue = dialogueBox.gameObject.AddComponent<DialogueController>();
         var dlgSo = new SerializedObject(dialogue);
         dlgSo.FindProperty("dialogueText").objectReferenceValue = dialogueText;
@@ -923,7 +926,7 @@ public static class SceneBuilder
         const float cellH = 217f;
         const float gap = 10f;
         const float topPad = 1f;
-        var names = new[] { "IngBeef", "IngNoodles", "IngLime", "IngChili", "IngHerbs" };
+        var names = new[] { "IngBeef", "IngNoodles", "IngLime", "IngChili", "IngHerbs", "IngFreshHerbs" };
         var sprites = new[]
         {
             "ui_play2/raw_beef_slices.png",
@@ -931,6 +934,7 @@ public static class SceneBuilder
             "ui_play2/lime_wedges.png",
             "ui_play2/red_chili2.png",
             "ui_play2/herbs.png",
+            "ui_play2/fresh_herbs.png",
         };
         contentRt.sizeDelta = new Vector2(0f, topPad + names.Length * cellH + (names.Length - 1) * gap + 8f);
 
@@ -998,37 +1002,39 @@ public static class SceneBuilder
         return t;
     }
 
+    static GameObject AddTutorialStep(Transform root, int index, float hlLeft, float hlTop, float hlW, float hlH, float arrowLeft, float arrowTop, float arrowW, float arrowH, float arrowAngle, float capLeft, float capTop, float capW, float capH, string caption, float fontSize)
+    {
+        var step = CreateStretchRoot(root, "Step" + index);
+        var hl = AddImage(step, "Highlight", null, hlLeft, hlTop, hlW, hlH);
+        hl.color = new Color(1f, 0.92f, 0.5f, 0.16f);
+        hl.raycastTarget = false;
+        var arrow = AddImage(step, "Arrow", "home/mui_ten.png", arrowLeft, arrowTop, arrowW, arrowH);
+        arrow.rectTransform.localRotation = Quaternion.Euler(0f, 0f, arrowAngle);
+        AddImage(step, "CaptionBg", "ui_play2/timeline_panel.png", capLeft, capTop, capW, capH);
+        var txt = AddGuideText(step, "Caption", caption, capLeft + 26f, capTop + 16f, capW - 52f, capH - 32f, fontSize);
+        txt.alignment = TextAlignmentOptions.Center;
+        return step.gameObject;
+    }
+
     static GameObject BuildTutorialModal(Transform canvas)
     {
         var root = CreateStretchRoot(canvas, "TutorialModal");
-        AddOverlay(root, 0.86f, true);
-        AddImage(root, "Panel", "menu_ui/menu_panel.png", 223f, 130f, 1473f, 821f);
-        AddTmp(root, "Title", "HƯỚNG DẪN CHƠI", fontBaloo, 70f, new Color(0.48f, 0.24f, 0.13f, 1f), 660f, 150f, 600f, 90f, false, 70f, 70f, 0.85f);
-        AddButton(root, "CloseButton", "setting/close_button.png", 1545f, 176f, 136f, 132f);
+        var overlay = AddFullImage(root, "Overlay", null, true, new Color(0f, 0f, 0f, 0.55f));
+        var overlayButton = overlay.gameObject.AddComponent<Button>();
+        overlayButton.targetGraphic = overlay;
+        overlayButton.transition = Selectable.Transition.None;
 
-        AddImage(root, "Guide1_Card", "ui_play2/food_card.png", 560f, 264f, 150f, 129f);
-        AddImage(root, "Guide1_Beef", "ui_play2/raw_beef_slices.png", 585f, 288f, 100f, 60f);
-        AddImage(root, "Guide1_Arrow", "home/mui_ten.png", 480f, 301f, 62f, 54f).rectTransform.localRotation = Quaternion.Euler(0f, 0f, 180f);
-        AddGuideText(root, "Guide1_Text", "1. Chọn nguyên liệu bên phải\nBấm vào nguyên liệu trong thanh cuộn bên phải để thêm vào nồi.", 800f, 268f, 820f, 125f, 30f);
+        AddTutorialStep(root, 1, 1467f, 182f, 276f, 696f, 1368f, 512f, 84f, 74f, 180f, 890f, 600f, 450f, 140f, "1. Chọn nguyên liệu\nBấm vào ô nguyên liệu ở thanh bên phải để thêm vào nồi.", 24f);
+        AddTutorialStep(root, 2, 300f, 900f, 1000f, 135f, 918f, 812f, 84f, 74f, 90f, 640f, 662f, 620f, 140f, "2. Canh đúng thời điểm\nBấm nguyên liệu đúng thứ tự khi vạch vàng tới gần mốc thời gian (có dung sai).", 23f);
+        AddTutorialStep(root, 3, 520f, 170f, 860f, 620f, 1350f, 430f, 84f, 74f, 0f, 1080f, 536f, 500f, 140f, "3. Thêm vào nồi\nNguyên liệu đúng sẽ xuất hiện trong nồi theo từng bước.", 24f);
+        AddTutorialStep(root, 4, 620f, 38f, 600f, 72f, 888f, 120f, 84f, 74f, -90f, 1000f, 130f, 500f, 140f, "4. Thanh phạt trên cùng\nMỗi lỗi sai mất 1/3 thanh. Sai lần thứ 3 sẽ thua.", 24f);
+        AddTutorialStep(root, 5, 1046f, 705f, 120f, 123f, 960f, 738f, 80f, 70f, 180f, 640f, 588f, 480f, 140f, "5. Hoàn thành\nĐủ 7 nguyên liệu, bấm nút nguồn khi tới mốc cuối để thắng.", 23f);
+        AddTutorialStep(root, 6, 215f, 10f, 281f, 174f, 505f, 58f, 84f, 74f, 0f, 640f, 40f, 520f, 140f, "Cần xem lại?\nBấm HƯỚNG DẪN bất cứ lúc nào.", 24f);
 
-        AddImage(root, "Guide2_Arrow", "home/mui_ten.png", 508f, 416f, 44f, 38f).rectTransform.localRotation = Quaternion.Euler(0f, 0f, 90f);
-        AddImage(root, "Guide2_Icon", "ui_play2/fresh_herbs_icon.png", 496f, 454f, 68f, 48f);
-        AddImage(root, "Guide2_Bar", "ui_play2/ingredient_timeline.png", 360f, 518f, 340f, 26f);
-        AddImage(root, "Guide2_Marker", "ui_play2/timeline_marker.png", 523f, 508f, 14f, 38f);
-        AddGuideText(root, "Guide2_Text", "2. Canh đúng thời điểm\nVạch vàng chạy trên thanh dưới. Bấm nguyên liệu đúng thứ tự khi vạch tới gần mốc thời gian (có dung sai, không cần chính xác).", 800f, 422f, 820f, 130f, 27f);
-
-        AddImage(root, "Guide3_Arrow", "home/mui_ten.png", 484f, 612f, 60f, 52f).rectTransform.localRotation = Quaternion.Euler(0f, 0f, 180f);
-        AddImage(root, "Guide3_Pot", "ui_play2/cooking_pot.png", 560f, 576f, 170f, 122f);
-        AddGuideText(root, "Guide3_Text", "3. Hoàn tất món ăn\nNguyên liệu đúng sẽ hiện trong nồi. Đủ 7 nguyên liệu, bấm nút nguồn khi tới mốc cuối để thắng.", 800f, 580f, 820f, 125f, 30f);
-
-        AddImage(root, "Guide4_Arrow", "home/mui_ten.png", 484f, 748f, 60f, 52f).rectTransform.localRotation = Quaternion.Euler(0f, 0f, 180f);
-        AddImage(root, "Guide4_Track", "ui_play2/time_bar.png", 560f, 758f, 270f, 26f);
-        var guideFill = AddImage(root, "Guide4_Fill", "ui_play2/time_bar2.png", 562f, 759f, 266f, 24f);
-        guideFill.type = Image.Type.Filled;
-        guideFill.fillMethod = Image.FillMethod.Horizontal;
-        guideFill.fillOrigin = (int)Image.OriginHorizontal.Left;
-        guideFill.fillAmount = 0.667f;
-        AddGuideText(root, "Guide4_Text", "4. Chỉ được sai 2 lần\nThanh trên cùng là phạt: mỗi lỗi (sai nguyên liệu, sai thứ tự, lệch thời gian) mất 1/3. Sai lần thứ 3 sẽ thua.", 800f, 738f, 820f, 125f, 30f);
+        var footerBg = AddImage(root, "FooterBg", null, 735f, 988f, 450f, 56f);
+        footerBg.color = new Color(0.1f, 0.05f, 0.02f, 0.75f);
+        footerBg.raycastTarget = false;
+        AddTmp(root, "FooterText", "1/6 - Ấn để tiếp tục", fontBaloo, 26f, Color.white, 735f, 988f, 450f, 56f, false, 26f, 26f, 0.95f);
 
         AddModalAnimator(root.gameObject);
         root.gameObject.SetActive(false);
@@ -1069,9 +1075,11 @@ public static class SceneBuilder
         // stove + pot + contents
         AddImage(root, "Stove", "ui_play2/stove.png", 558, 177, 669, 757);
         AddImage(root, "CookingPot", "ui_play2/cooking_pot.png", 467, 141, 871, 626);
+        AddImage(root, "Water", "ui_play2/water.png", 630, 181, 545, 546);
         AddImage(root, "Water2", "ui_play2/water2.png", 630, 181, 545, 546);
         AddImage(root, "Noodles", "ui_play2/noodles.png", 665, 228, 476, 444);
         AddImage(root, "BeefInPot", "ui_play2/raw_beef_slices2.png", 865, 322, 239, 209);
+        AddImage(root, "BeefCookedInPot", "ui_play2/beef_slices.png", 865, 322, 239, 209);
         AddImage(root, "HerbsInPot", "ui_play2/fresh_herbs.png", 718, 292, 211, 154);
         AddImage(root, "ChoppedHerbs", "ui_play2/chopped_herbs.png", 698, 434, 234, 130);
         AddImage(root, "ChiliInPot", "ui_play2/red_chili.png", 984, 464, 131, 162);
@@ -1083,7 +1091,7 @@ public static class SceneBuilder
         AddImage(root, "IngredientPanel", "ui_play2/ingredient_panel.png", 1374, 144, 455, 805);
         var ingredientScroll = AddIngredientScroll(root);
         AddImage(root, "IngredientHeader", "ui_play2/ingredient_header.png", 1261, 58, 647, 199);
-        AddImage(root, "IngredientTitle", "ui_play2/NGUYEN LIEU.png", 1453, 166, 286, 37);
+        AddTmp(root, "IngredientTitle", "NGUYÊN LIỆU", fontBaloo, 48f, new Color(0.996f, 0.757f, 0.137f, 1f), 1453f, 166f, 286f, 37f, false, 48f, 48f);
         var panelArrow = AddImage(root, "PanelArrow", "ui_play2/panel_arrow.png", 1564, 912, 88, 55);
         panelArrow.raycastTarget = true;
         var arrowButton = panelArrow.gameObject.AddComponent<Button>();
@@ -1130,7 +1138,7 @@ public static class SceneBuilder
         AddImage(root, "TlPepper", "ui_play2/pepper_shaker_icon.png", 1178, 908, 35, 56);
         var powerOffBtn = AddButton(root, "TimelinePowerButton", "ui_play2/stove_power_button_off_icon.png", 1239, 911, 45, 47);
 
-        foreach (var n in new[] { "Noodles", "BeefInPot", "HerbsInPot", "ChoppedHerbs", "ChiliInPot", "PepperInPot", "SaltInPot" })
+        foreach (var n in new[] { "Water2", "BeefCookedInPot", "Noodles", "BeefInPot", "HerbsInPot", "ChoppedHerbs", "ChiliInPot", "PepperInPot", "SaltInPot" })
         {
             var t = root.Find(n);
             if (t != null) t.gameObject.SetActive(false);
@@ -1147,7 +1155,8 @@ public static class SceneBuilder
         var tutorialSo = new SerializedObject(tutorialController);
         tutorialSo.FindProperty("tutorialModal").objectReferenceValue = tutorialModal;
         tutorialSo.FindProperty("tutorialButton").objectReferenceValue = tutorialButton;
-        tutorialSo.FindProperty("closeButton").objectReferenceValue = tutorialModal.transform.Find("CloseButton").GetComponent<Button>();
+        tutorialSo.FindProperty("overlayButton").objectReferenceValue = tutorialModal.transform.Find("Overlay").GetComponent<Button>();
+        tutorialSo.FindProperty("footerText").objectReferenceValue = tutorialModal.transform.Find("FooterText").GetComponent<TextMeshProUGUI>();
         tutorialSo.FindProperty("gameController").objectReferenceValue = gameController;
         tutorialSo.FindProperty("showOnStart").boolValue = true;
         tutorialSo.ApplyModifiedPropertiesWithoutUndo();

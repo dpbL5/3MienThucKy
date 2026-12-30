@@ -11,6 +11,11 @@ public class PlayGameController : MonoBehaviour
     [SerializeField] private float winDelay = 0.6f;
     [SerializeField] private float scrollClickGuard = 0.18f;
 
+    [Header("Cooking")]
+    [SerializeField] private float waterSeasonFade = 0.8f;
+    [SerializeField] private float beefCookDelay = 8f;
+    [SerializeField] private float beefCookFade = 0.8f;
+
     private class StepInfo
     {
         public string source;
@@ -33,6 +38,10 @@ public class PlayGameController : MonoBehaviour
     private ScrollRect ingredientScroll;
     private GameObject winModal;
     private GameObject lossModal;
+    private Image waterImage;
+    private Image water2Image;
+    private Image beefImage;
+    private Image beefCookedImage;
 
     private float barLeft;
     private float barWidth;
@@ -45,6 +54,9 @@ public class PlayGameController : MonoBehaviour
     private int nextStep;
     private bool finished;
     private bool paused;
+    private bool waterSeasoned;
+    private bool beefCooked;
+    private float beefAddedAt = -1f;
 
     private void Start()
     {
@@ -96,14 +108,25 @@ public class PlayGameController : MonoBehaviour
         winModal = transform.Find("WinModal") != null ? transform.Find("WinModal").gameObject : null;
         lossModal = transform.Find("LossModal") != null ? transform.Find("LossModal").gameObject : null;
 
+        waterImage = GetImage("Water");
+        water2Image = GetImage("Water2");
+        beefImage = GetImage("BeefInPot");
+        beefCookedImage = GetImage("BeefCookedInPot");
+        if (waterImage != null)
+        {
+            waterImage.gameObject.SetActive(true);
+        }
+        PrepareFadeTarget(water2Image);
+        PrepareFadeTarget(beefCookedImage);
+
         steps = new[]
         {
             MakeStep("noodles", "TlNoodles", "Noodles", 0),
             MakeStep("beef", "TlBeef", "BeefInPot", 1),
             MakeStep("salt", "TlSalt", "SaltInPot", 2),
-            MakeStep("herbs", "TlHerbs", "HerbsInPot", 3),
+            MakeStep("herbs", "TlHerbs", "ChoppedHerbs", 3),
             MakeStep("chili", "TlChili", "ChiliInPot", 4),
-            MakeStep("herbs", "TlFreshHerbs", "ChoppedHerbs", 5),
+            MakeStep("freshherbs", "TlFreshHerbs", "HerbsInPot", 5),
             MakeStep("pepper", "TlPepper", "PepperInPot", 6),
             MakeStep("power", "TimelinePowerButton", null, 7),
         };
@@ -193,6 +216,7 @@ public class PlayGameController : MonoBehaviour
             case "IngLime": return "lime";
             case "IngChili": return "chili";
             case "IngHerbs": return "herbs";
+            case "IngFreshHerbs": return "freshherbs";
             default: return null;
         }
     }
@@ -235,6 +259,12 @@ public class PlayGameController : MonoBehaviour
                 timelineFill.fillAmount = progress;
             }
             UpdateCursor(progress);
+
+            if (beefAddedAt >= 0f && !beefCooked && elapsed >= beefAddedAt + beefCookDelay)
+            {
+                beefCooked = true;
+                StartCoroutine(CookBeef());
+            }
 
             while (nextStep < steps.Length && progress > steps[nextStep].target + timingWindow)
             {
@@ -319,6 +349,15 @@ public class PlayGameController : MonoBehaviour
         {
             StartCoroutine(PopIn(step.potObject, step.potBaseScale));
         }
+        if (step.source == "beef")
+        {
+            beefAddedAt = elapsed;
+        }
+        else if (step.source == "salt" && !waterSeasoned)
+        {
+            waterSeasoned = true;
+            StartCoroutine(SeasonWater());
+        }
         UISound.Play("drop");
         nextStep++;
 
@@ -353,6 +392,81 @@ public class PlayGameController : MonoBehaviour
             yield return null;
         }
         t.localScale = baseScale;
+    }
+
+    private IEnumerator SeasonWater()
+    {
+        if (water2Image == null)
+        {
+            yield break;
+        }
+        water2Image.gameObject.SetActive(true);
+        SetAlpha(water2Image, 0f);
+        var t = water2Image.transform;
+        var baseScale = t.localScale;
+        var e = 0f;
+        while (e < 1f)
+        {
+            e += Time.unscaledDeltaTime / Mathf.Max(0.01f, waterSeasonFade);
+            var k = Ease.OutCubic(Mathf.Clamp01(e));
+            SetAlpha(water2Image, k);
+            t.localScale = baseScale * Mathf.Lerp(1.04f, 1f, k);
+            yield return null;
+        }
+        SetAlpha(water2Image, 1f);
+        t.localScale = baseScale;
+        if (waterImage != null)
+        {
+            waterImage.gameObject.SetActive(false);
+        }
+    }
+
+    private IEnumerator CookBeef()
+    {
+        if (beefCookedImage == null)
+        {
+            yield break;
+        }
+        beefCookedImage.gameObject.SetActive(true);
+        SetAlpha(beefCookedImage, 0f);
+        var t = beefCookedImage.transform;
+        var baseScale = t.localScale;
+        var e = 0f;
+        while (e < 1f)
+        {
+            e += Time.unscaledDeltaTime / Mathf.Max(0.01f, beefCookFade);
+            var k = Mathf.Clamp01(e);
+            SetAlpha(beefCookedImage, Ease.OutCubic(k));
+            t.localScale = baseScale * (1f + Mathf.Sin(k * Mathf.PI) * 0.06f);
+            yield return null;
+        }
+        SetAlpha(beefCookedImage, 1f);
+        t.localScale = baseScale;
+        if (beefImage != null)
+        {
+            beefImage.gameObject.SetActive(false);
+        }
+    }
+
+    private static void PrepareFadeTarget(Image image)
+    {
+        if (image == null)
+        {
+            return;
+        }
+        SetAlpha(image, 0f);
+        image.gameObject.SetActive(false);
+    }
+
+    private static void SetAlpha(Image image, float alpha)
+    {
+        if (image == null)
+        {
+            return;
+        }
+        var color = image.color;
+        color.a = alpha;
+        image.color = color;
     }
 
     private void Penalty()
