@@ -312,6 +312,7 @@ GameObject:
   - component: {fileID: 951732065}
   - component: {fileID: 951732064}
   - component: {fileID: 951732063}
+  - component: {fileID: 951732066}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -429,6 +430,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!81 &951732066
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 951732062}
+  m_Enabled: 1
 --- !u!1 &1168387006
 GameObject:
   m_ObjectHideFlags: 0
@@ -701,6 +710,7 @@ GameObject:
   - component: {fileID: 1548312594}
   - component: {fileID: 1548312593}
   - component: {fileID: 1548312592}
+  - component: {fileID: 2100001002}
   m_Layer: 0
   m_Name: SkipButton
   m_TagString: Untagged
@@ -771,16 +781,16 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 1168387007}
-        m_TargetAssemblyTypeName: UIManager, Assembly-CSharp
-        m_MethodName: OnSwitchSceneClicked
-        m_Mode: 5
+      - m_Target: {fileID: 2100001001}
+        m_TargetAssemblyTypeName: DialogueController, Assembly-CSharp
+        m_MethodName: Skip
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: 
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: Play
+          m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1548312593
@@ -923,6 +933,7 @@ GameObject:
   - component: {fileID: 1873543790}
   - component: {fileID: 1873543792}
   - component: {fileID: 1873543791}
+  - component: {fileID: 2100001001}
   m_Layer: 0
   m_Name: DialogueBox
   m_TagString: Untagged
@@ -1385,6 +1396,46 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2100001001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1873543789}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bc582bbdb5379cde0b63b5537cd57f58, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueController
+  dialogueText: {fileID: 2068366461}
+  lines:
+  - "Ch\u1ECB Hai: Xin ch\xE0o! H\xF4m nay qu\xE1n m\xECnh l\xE0m m\xF3n g\xEC v\u1EADy?"
+  - "\u0110\u1EA7u b\u1EBFp: H\xF4m nay ta s\u1EBD n\u1EA5u m\xF3n Ph\u1EDF B\xF2
+    truy\u1EC1n th\u1ED1ng nh\xE9!"
+  - "Ch\u1ECB Hai: Nghe th\u01A1m qu\xE1! B\u1EAFt \u0111\u1EA7u chu\u1EA9n b\u1ECB
+    nguy\xEAn li\u1EC7u th\xF4i n\xE0o!"
+  nextSceneName: Play
+  charsPerSecond: 35
+  arrowBob: 8
+  glowPulse: 0.25
+--- !u!114 &2100001002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1548312590}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f75dccb752065d002ada14145a2123f8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ButtonFX
+  pressScale: 0.88
+  hoverScale: 1.05
+  punchScale: 1.15
+  lerpSpeed: 20
+  punchDecay: 2.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
