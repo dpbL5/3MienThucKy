@@ -1,0 +1,6 @@
+Smoke oil.png
+size:1024,1024
+filter:Linear,Linear
+Smoke oil
+bounds:2,2,740,708
+offsets:559,751,1920,2044

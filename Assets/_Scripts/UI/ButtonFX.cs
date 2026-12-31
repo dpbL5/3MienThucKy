@@ -11,8 +11,13 @@ public class ButtonFX : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, I
     [SerializeField] private float punchScale = 1.15f;
     [SerializeField] private float lerpSpeed = 20f;
     [SerializeField] private float punchDecay = 2.5f;
+    [SerializeField] private float idleAmplitude = 0f;
+    [SerializeField] private float idleSpeed = 2f;
+    [SerializeField] private float idlePhase = 0f;
+    [SerializeField] private Transform scaleTarget;
 
     private Button button;
+    private Transform target;
     private Vector3 baseScale;
     private float punch;
     private bool pressed;
@@ -22,7 +27,8 @@ public class ButtonFX : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, I
     private void Awake()
     {
         button = GetComponent<Button>();
-        baseScale = transform.localScale;
+        target = scaleTarget != null ? scaleTarget : transform;
+        baseScale = target.localScale;
         button.onClick.AddListener(Punch);
     }
 
@@ -31,7 +37,21 @@ public class ButtonFX : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, I
         punch = 0f;
         pressed = false;
         hovered = false;
-        transform.localScale = baseScale;
+        if (target == null)
+        {
+            target = scaleTarget != null ? scaleTarget : transform;
+            baseScale = target.localScale;
+        }
+        target.localScale = baseScale;
+        if (idleAmplitude > 0f)
+        {
+            EnsureRoutine();
+        }
+    }
+
+    private void OnDisable()
+    {
+        routine = null;
     }
 
     private void OnDestroy()
@@ -85,14 +105,18 @@ public class ButtonFX : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, I
             if (pressed) goal *= pressScale;
             else if (hovered) goal *= hoverScale;
             goal *= 1f + punch * (punchScale - 1f);
+            if (idleAmplitude > 0f)
+            {
+                goal *= 1f + Mathf.Sin(Time.unscaledTime * idleSpeed + idlePhase) * idleAmplitude;
+            }
 
-            transform.localScale = Vector3.Lerp(transform.localScale, goal, Mathf.Clamp01(Time.unscaledDeltaTime * lerpSpeed));
+            target.localScale = Vector3.Lerp(target.localScale, goal, Mathf.Clamp01(Time.unscaledDeltaTime * lerpSpeed));
 
-            var settled = punch <= 0f && !pressed && !hovered &&
-                          (transform.localScale - goal).sqrMagnitude < 0.000001f;
+            var settled = idleAmplitude <= 0f && punch <= 0f && !pressed && !hovered &&
+                          (target.localScale - goal).sqrMagnitude < 0.000001f;
             if (settled)
             {
-                transform.localScale = baseScale;
+                target.localScale = baseScale;
                 routine = null;
                 yield break;
             }

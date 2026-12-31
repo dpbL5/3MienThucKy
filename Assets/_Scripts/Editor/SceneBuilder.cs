@@ -17,6 +17,18 @@ public static class SceneBuilder
     const string ROOT = "Assets/graphics/";
     const string FONT_LIB = "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
     const string FONT_BALOO = "Assets/Fonts/Baloo2-ExtraBold SDF.asset";
+    const string STEAM_MAT = "Assets/_Scripts/UI/CookingSteam.mat";
+
+    static Material EnsureSteamMaterial()
+    {
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(STEAM_MAT);
+        if (mat == null)
+        {
+            mat = new Material(Shader.Find("UI/CookingSteam"));
+            AssetDatabase.CreateAsset(mat, STEAM_MAT);
+        }
+        return mat;
+    }
 
 
     static readonly Dictionary<string, string> FolderMap = new Dictionary<string, string>
@@ -73,11 +85,35 @@ public static class SceneBuilder
         return result;
     }
 
+    static Sprite LoadNamedSprite(string rel, string spriteName)
+    {
+        string path = ResolvePath(rel);
+        foreach (var a in AssetDatabase.LoadAllAssetsAtPath(path))
+        {
+            if (a is Sprite s && s.name == spriteName)
+            {
+                return s;
+            }
+        }
+        Debug.LogError("Missing sprite: " + path + " (" + spriteName + ")");
+        return null;
+    }
+
     static Canvas CreateCanvas()
     {
         var go = new GameObject("[UI]", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
         var c = go.GetComponent<Canvas>();
-        c.renderMode = RenderMode.ScreenSpaceOverlay;
+        var cam = Camera.main;
+        if (cam != null)
+        {
+            c.renderMode = RenderMode.ScreenSpaceCamera;
+            c.worldCamera = cam;
+            c.planeDistance = 5f;
+        }
+        else
+        {
+            c.renderMode = RenderMode.ScreenSpaceOverlay;
+        }
         c.pixelPerfect = false;
         c.sortingOrder = 0;
         var cs = go.GetComponent<CanvasScaler>();
@@ -87,6 +123,32 @@ public static class SceneBuilder
         cs.matchWidthOrHeight = 0.5f;
         cs.referencePixelsPerUnit = 100f;
         return c;
+    }
+
+    static void AddCurrencyDisplay(Transform parent, TMP_Text coinText, TMP_Text cashText)
+    {
+        var display = parent.gameObject.AddComponent<CurrencyDisplay>();
+        var so = new SerializedObject(display);
+        so.FindProperty("coinText").objectReferenceValue = coinText;
+        so.FindProperty("cashText").objectReferenceValue = cashText;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    static RectTransform CreateSafeZone(Transform canvas)
+    {
+        var go = new GameObject("SafeZone16x9", typeof(RectTransform));
+        go.transform.SetParent(canvas, false);
+        var rt = (RectTransform)go.transform;
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = new Vector2(1920f, 1080f);
+        rt.localScale = Vector3.one;
+        rt.localRotation = Quaternion.identity;
+        go.AddComponent<SafeZone16x9>();
+        go.AddComponent<RectMask2D>();
+        return rt;
     }
 
     static RectTransform CreateStretchRoot(Transform parent, string name, bool active = true)
@@ -198,13 +260,29 @@ public static class SceneBuilder
         root.AddComponent<ModalAnimator>();
     }
 
-    static Button AddHitButton(Transform parent, string name, float left, float top, float w, float h)
+    static Button AddHitButton(Transform parent, string name, float left, float top, float w, float h, Transform fxTarget = null)
     {
         var img = AddImage(parent, name, null, left, top, w, h, true, new Color(0f, 0f, 0f, 0.001f));
         var b = img.gameObject.AddComponent<Button>();
         b.targetGraphic = img;
         b.transition = Selectable.Transition.None;
+        var fx = img.gameObject.AddComponent<ButtonFX>();
+        if (fxTarget != null)
+        {
+            var fxSo = new SerializedObject(fx);
+            fxSo.FindProperty("scaleTarget").objectReferenceValue = fxTarget;
+            fxSo.ApplyModifiedPropertiesWithoutUndo();
+        }
         return b;
+    }
+
+    static void SetButtonFXIdle(Button b, float amplitude, float speed, float phase)
+    {
+        var so = new SerializedObject(b.GetComponent<ButtonFX>());
+        so.FindProperty("idleAmplitude").floatValue = amplitude;
+        so.FindProperty("idleSpeed").floatValue = speed;
+        so.FindProperty("idlePhase").floatValue = phase;
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     static Button MakeButton(Image img)
@@ -259,7 +337,7 @@ public static class SceneBuilder
         return t;
     }
 
-    static void AddTmpWithOutline(Transform parent, string name, string text, TMP_FontAsset font, float fontSize, Color fill, Color outline, float thickness, float left, float top, float w, float h, bool autoSize, float minSize, float maxSize, float scaleX = 1f, Color? shadow = null)
+    static TextMeshProUGUI AddTmpWithOutline(Transform parent, string name, string text, TMP_FontAsset font, float fontSize, Color fill, Color outline, float thickness, float left, float top, float w, float h, bool autoSize, float minSize, float maxSize, float scaleX = 1f, Color? shadow = null)
     {
         if (shadow.HasValue)
         {
@@ -271,7 +349,7 @@ public static class SceneBuilder
         {
             AddTmp(parent, name + "_ol" + i, text, font, fontSize, outline, left + dxs[i] * thickness, top + dys[i] * thickness, w, h, autoSize, minSize, maxSize, scaleX);
         }
-        AddTmp(parent, name, text, font, fontSize, fill, left, top, w, h, autoSize, minSize, maxSize, scaleX);
+        return AddTmp(parent, name, text, font, fontSize, fill, left, top, w, h, autoSize, minSize, maxSize, scaleX);
     }
 
     static Camera CreateCamera()
@@ -286,8 +364,10 @@ public static class SceneBuilder
         cam.backgroundColor = Color.black;
         cam.nearClipPlane = 0.3f;
         cam.farClipPlane = 100f;
-        go.AddComponent<UniversalAdditionalCameraData>();
+        var camData = go.AddComponent<UniversalAdditionalCameraData>();
+        camData.renderPostProcessing = false;
         go.AddComponent<AudioListener>();
+        go.AddComponent<AspectRatioEnforcer>();
         return cam;
     }
 
@@ -440,20 +520,35 @@ public static class SceneBuilder
         AddImage(root, "ItemChanh", "shop_ui/herbs.png", 1082, 404, 219, 164);
         AddImage(root, "ItemThitBo", "shop_ui/raw_beef_slices.png", 1381, 438, 202, 120);
 
-        // price bars
-        AddImage(root, "Price1", "shop_ui/shop_item_price.png", 766, 616, 253, 96);
-        AddImage(root, "Price2", "shop_ui/shop_item_price.png", 1062, 616, 253, 96);
-        AddImage(root, "Price3", "shop_ui/shop_item_price.png", 1366, 616, 253, 96);
+        // price bars (buy buttons)
+        var price1 = AddButton(root, "Price1", "shop_ui/shop_item_price.png", 766, 616, 253, 96);
+        var price2 = AddButton(root, "Price2", "shop_ui/shop_item_price.png", 1062, 616, 253, 96);
+        var price3 = AddButton(root, "Price3", "shop_ui/shop_item_price.png", 1366, 616, 253, 96);
 
         // bottom counters
         AddImage(root, "CoinCounter", "shop_ui/coin_counter.png", 868, 755, 294, 105);
         AddImage(root, "CoinIcon", "shop_ui/coin_icon.png", 814, 752, 110, 111);
-        AddImage(root, "CoinPlus", "shop_ui/Layer 1025 copy.png", 1080, 781, 55, 53);
-        AddTmp(root, "CoinValue", "1.250", fontBaloo, 50f, new Color(1f, 0.92f, 0.65f, 1f), 927f, 772.5f, 150f, 70f, false, 50f, 50f, 0.8f);
+        var coinPlusBtn = AddButton(root, "CoinPlus", "shop_ui/Layer 1025 copy.png", 1080, 781, 55, 53);
+        var coinValue = AddTmp(root, "CoinValue", "1.250", fontBaloo, 50f, new Color(1f, 0.92f, 0.65f, 1f), 927f, 772.5f, 150f, 70f, false, 50f, 50f, 0.8f);
         AddImage(root, "CashCounter", "shop_ui/cash_counter.png", 1251, 756, 294, 105);
         AddImage(root, "CashIcon", "shop_ui/cash_icon.png", 1190, 751, 148, 106);
-        AddImage(root, "CashPlus", "shop_ui/Layer 1065.png", 1464, 780, 55, 53);
-        AddTmp(root, "CashValue", "150", fontBaloo, 50f, new Color(1f, 0.92f, 0.65f, 1f), 1341f, 773.5f, 120f, 70f, false, 50f, 50f, 0.8f);
+        var cashPlusBtn = AddButton(root, "CashPlus", "shop_ui/Layer 1065.png", 1464, 780, 55, 53);
+        var cashValue = AddTmp(root, "CashValue", "150", fontBaloo, 50f, new Color(1f, 0.92f, 0.65f, 1f), 1341f, 773.5f, 120f, 70f, false, 50f, 50f, 0.8f);
+
+        AddCurrencyDisplay(root, coinValue, cashValue);
+        var shop = root.gameObject.AddComponent<ShopController>();
+        var shopSo = new SerializedObject(shop);
+        var itemButtons = shopSo.FindProperty("itemButtons");
+        itemButtons.arraySize = 3;
+        itemButtons.GetArrayElementAtIndex(0).objectReferenceValue = price1;
+        itemButtons.GetArrayElementAtIndex(1).objectReferenceValue = price2;
+        itemButtons.GetArrayElementAtIndex(2).objectReferenceValue = price3;
+        shopSo.FindProperty("coinAddButton").objectReferenceValue = coinPlusBtn;
+        shopSo.FindProperty("cashAddButton").objectReferenceValue = cashPlusBtn;
+        shopSo.FindProperty("itemPrice").intValue = 150;
+        shopSo.FindProperty("coinPack").intValue = 500;
+        shopSo.FindProperty("cashPack").intValue = 50;
+        shopSo.ApplyModifiedPropertiesWithoutUndo();
 
         var close = AddButton(root, "CloseButton", "shop_ui/shop_close_button.png", 1662, 182, 146, 142);
         WireModal(close, ui, root.gameObject);
@@ -474,11 +569,12 @@ public static class SceneBuilder
         AddImage(root, "BottomCoinCounter", "menu_ui/coin_counter.png", 677, 968, 242, 85);
         AddImage(root, "BottomCoinIcon", "menu_ui/coin_icon.png", 633, 966, 91, 90);
         AddImage(root, "BottomCoinPlus", "menu_ui/Layer 1025 copy.png", 851, 989, 45, 43);
-        AddTmp(root, "BottomCoinValue", "1.250", fontBaloo, 40f, new Color(1f, 0.92f, 0.65f, 1f), 727.5f, 982.5f, 118f, 56f, false, 40f, 40f, 0.8f);
+        var bottomCoinValue = AddTmp(root, "BottomCoinValue", "1.250", fontBaloo, 40f, new Color(1f, 0.92f, 0.65f, 1f), 727.5f, 982.5f, 118f, 56f, false, 40f, 40f, 0.8f);
         AddImage(root, "BottomCashCounter", "menu_ui/cash_counter.png", 991, 969, 242, 85);
         AddImage(root, "BottomCashIcon", "menu_ui/cash_icon.png", 941, 965, 121, 87);
         AddImage(root, "BottomCashPlus", "menu_ui/Layer 1025 copy.png", 1165, 989, 45, 43);
-        AddTmp(root, "BottomCashValue", "150", fontBaloo, 40f, new Color(1f, 0.92f, 0.65f, 1f), 1065.5f, 983.5f, 96f, 56f, false, 40f, 40f, 0.8f);
+        var bottomCashValue = AddTmp(root, "BottomCashValue", "150", fontBaloo, 40f, new Color(1f, 0.92f, 0.65f, 1f), 1065.5f, 983.5f, 96f, 56f, false, 40f, 40f, 0.8f);
+        AddCurrencyDisplay(root, bottomCoinValue, bottomCashValue);
 
         // 4 cards
         var cards = new[]
@@ -521,7 +617,7 @@ public static class SceneBuilder
             AddImage(root, c.Name + "_PriceBg", "menu_ui/menu_item_price.png", c.px, c.py, 191, 73);
             AddImage(root, c.Name + "_Coin", "menu_ui/coin_icon.png", c.px + 28f, c.py + 13f, 50f, 49f);
             AddTmp(root, c.Name + "_PriceText", "150", fontBaloo, 52f, new Color(0.553f, 0.298f, 0.239f, 1f), c.px + 77f, c.py + 6f, 91f, 63f, false, 52f, 52f, 0.78f);
-            AddImage(root, c.Name + "_Upgrade", "menu_ui/menu_item_upgrade_button.png", c.ux, c.uy, 215, 79);
+            AddButton(root, c.Name + "_Upgrade", "menu_ui/menu_item_upgrade_button.png", c.ux, c.uy, 215, 79);
         }
 
         // header + title
@@ -546,23 +642,66 @@ public static class SceneBuilder
 
         AddImage(root, "Panel", "inventory_ui/inventory_panel.png", 0, 609, 1920, 471, true);
         float[] slotXs = { 61f, 433f, 797f, 1165f, 1536f };
-        foreach (float sx in slotXs)
+        var itemButtons = new Button[3];
+        for (var i = 0; i < slotXs.Length; i++)
         {
-            AddImage(root, "Slot_" + sx, "inventory_ui/item_slot.png", sx, 828, 316, 236);
+            var sx = slotXs[i];
+            if (i < itemButtons.Length)
+            {
+                itemButtons[i] = AddButton(root, "Slot_" + sx, "inventory_ui/item_slot.png", sx, 828, 316, 236);
+            }
+            else
+            {
+                AddImage(root, "Slot_" + sx, "inventory_ui/item_slot.png", sx, 828, 316, 236);
+            }
         }
-        var beefImg = AddImage(root, "Beef", "inventory_ui/raw_beef_slices.png", 111, 886, 202, 120);
-        beefImg.color = new Color(1f, 1f, 1f, 0.82f);
-        var noodleImg = AddImage(root, "Noodles", "inventory_ui/rice_noodles.png", 464, 880, 238, 140);
-        noodleImg.color = new Color(1f, 1f, 1f, 0.88f);
 
-        AddTmpWithOutline(root, "Count1", "X1", fontBaloo, 89f, new Color(0.514f, 0.208f, 0.208f, 1f), Color.white, 5f,
-            231f, 925f, 140f, 108f, false, 89f, 89f, 0.922f);
-        AddTmpWithOutline(root, "Count2", "X1", fontBaloo, 89f, new Color(0.514f, 0.208f, 0.208f, 1f), Color.white, 5f,
-            590f, 928f, 140f, 108f, false, 89f, 89f, 0.922f);
+        var itemIcons = new[]
+        {
+            AddImage(root, "ItemBeef", "inventory_ui/raw_beef_slices.png", 111, 886, 202, 120),
+            AddImage(root, "ItemNoodles", "inventory_ui/rice_noodles.png", 464, 880, 238, 140),
+            AddImage(root, "ItemHerbs", "shop_ui/herbs.png", 842, 862, 225, 168),
+        };
+        float[] countXs = { 231f, 590f, 957f };
+        var itemCountGroups = new GameObject[itemIcons.Length];
+        for (var i = 0; i < itemIcons.Length; i++)
+        {
+            var group = CreateStretchRoot(root, "CountGroup" + (i + 1));
+            AddTmpWithOutline(group, "Count" + (i + 1), "X1", fontBaloo, 89f, new Color(0.514f, 0.208f, 0.208f, 1f), Color.white, 5f,
+                countXs[i], 925f, 140f, 108f, false, 89f, 89f, 0.922f);
+            itemCountGroups[i] = group.gameObject;
+        }
+        for (var i = 0; i < itemIcons.Length; i++)
+        {
+            itemIcons[i].gameObject.SetActive(false);
+            itemCountGroups[i].SetActive(false);
+        }
 
         AddImage(root, "KhoDoText", "inventory_ui/kho_do.png", 296, 645, 288, 79);
         var iconBtn = AddButton(root, "InventoryIcon", "inventory_ui/inventory_icon.png", 66, 529, 204, 219);
         WireModal(iconBtn, ui, root.gameObject);
+
+        var inventory = root.gameObject.AddComponent<InventoryController>();
+        var invSo = new SerializedObject(inventory);
+        var iconsProp = invSo.FindProperty("itemIcons");
+        iconsProp.arraySize = itemIcons.Length;
+        for (var i = 0; i < itemIcons.Length; i++)
+        {
+            iconsProp.GetArrayElementAtIndex(i).objectReferenceValue = itemIcons[i];
+        }
+        var groupsProp = invSo.FindProperty("itemCountGroups");
+        groupsProp.arraySize = itemCountGroups.Length;
+        for (var i = 0; i < itemCountGroups.Length; i++)
+        {
+            groupsProp.GetArrayElementAtIndex(i).objectReferenceValue = itemCountGroups[i];
+        }
+        var buttonsProp = invSo.FindProperty("itemButtons");
+        buttonsProp.arraySize = itemButtons.Length;
+        for (var i = 0; i < itemButtons.Length; i++)
+        {
+            buttonsProp.GetArrayElementAtIndex(i).objectReferenceValue = itemButtons[i];
+        }
+        invSo.ApplyModifiedPropertiesWithoutUndo();
 
         AddModalAnimator(root.gameObject);
         root.gameObject.SetActive(false);
@@ -581,21 +720,25 @@ public static class SceneBuilder
         AddSprite(null, "restaurant_building_01_0", "home/restaurant_building_01.png", 273, 127, -1f, 0);
         AddSprite(null, "restaurant_building_02_0", "home/restaurant_building_02.png", 1243, 65, -1f, 0);
         AddSprite(null, "restaurant_building_03_0", "home/restaurant_building_03.png", 811, 530, -1f, 0);
-        AddSprite(null, "menu_0", "home/menu.png", 777.5f, 260.5f, -2f, 0);
-        AddSprite(null, "menu_2", "home/menu.png", 1268.5f, 664.5f, -2f, 0);
-        AddSprite(null, "menu_3", "home/menu.png", 1588.5f, 217.5f, -2f, 0);
+        var menuSign0 = AddSprite(null, "menu_0", "home/menu.png", 777.5f, 260.5f, -2f, 0);
+        var menuSign2 = AddSprite(null, "menu_2", "home/menu.png", 1268.5f, 664.5f, -2f, 0);
+        var menuSign3 = AddSprite(null, "menu_3", "home/menu.png", 1588.5f, 217.5f, -2f, 0);
 
         CreateEventSystem();
         var ui = CreateUIManager();
         var canvas = CreateCanvas();
+        var safe = CreateSafeZone(canvas.transform);
 
         // click zones over menu signs to open Menu modal
-        var zones = CreateStretchRoot(canvas.transform, "MenuClickZones");
-        var zone0 = AddHitButton(zones, "MenuButton_0", 757, 237, 260, 300);
-        var zone2 = AddHitButton(zones, "MenuButton_2", 1248, 641, 260, 300);
-        var zone3 = AddHitButton(zones, "MenuButton_3", 1568, 194, 260, 300);
+        var zones = CreateStretchRoot(safe, "MenuClickZones");
+        var zone0 = AddHitButton(zones, "MenuButton_0", 757, 237, 260, 300, menuSign0.transform);
+        var zone2 = AddHitButton(zones, "MenuButton_2", 1248, 641, 260, 300, menuSign2.transform);
+        var zone3 = AddHitButton(zones, "MenuButton_3", 1568, 194, 260, 300, menuSign3.transform);
+        SetButtonFXIdle(zone0, 0.05f, 2.2f, 0f);
+        SetButtonFXIdle(zone2, 0.05f, 2.2f, 2.094f);
+        SetButtonFXIdle(zone3, 0.05f, 2.2f, 4.189f);
 
-        var hud = CreateStretchRoot(canvas.transform, "HomeHUD");
+        var hud = CreateStretchRoot(safe, "HomeHUD");
         hud.gameObject.AddComponent<HudIntroAnimator>();
 
         // top bar
@@ -603,12 +746,13 @@ public static class SceneBuilder
         AddImage(hud, "ProfilePanel", "home/profile_panel.png", 181, 41, 345, 158);
         AddImage(hud, "CoinCounter", "home/coin_counter.png", 687, 35, 307, 109);
         AddImage(hud, "CoinIcon", "home/coin_icon.png", 631, 32, 115, 116);
-        AddImage(hud, "CoinAdd", "home/add_button.png", 908, 62, 57, 55);
-        AddTmp(hud, "CoinValue", "1.250", fontBaloo, 54f, new Color(1f, 0.92f, 0.65f, 1f), 752f, 55f, 150f, 70f, false, 54f, 54f, 0.8f);
+        var coinAddBtn = AddButton(hud, "CoinAdd", "home/add_button.png", 908, 62, 57, 55);
+        var coinValue = AddTmp(hud, "CoinValue", "1.250", fontBaloo, 54f, new Color(1f, 0.92f, 0.65f, 1f), 752f, 55f, 150f, 70f, false, 54f, 54f, 0.8f);
         AddImage(hud, "CashCounter", "home/cash_counter.png", 1127, 37, 307, 109);
         AddImage(hud, "CashIcon", "home/cash_icon.png", 1064, 32, 154, 111);
-        AddImage(hud, "CashAdd", "home/add_button.png", 1349, 62, 57, 55);
-        AddTmp(hud, "CashValue", "150", fontBaloo, 54f, new Color(1f, 0.92f, 0.65f, 1f), 1224f, 57f, 120f, 70f, false, 54f, 54f, 0.8f);
+        var cashAddBtn = AddButton(hud, "CashAdd", "home/add_button.png", 1349, 62, 57, 55);
+        var cashValue = AddTmp(hud, "CashValue", "150", fontBaloo, 54f, new Color(1f, 0.92f, 0.65f, 1f), 1224f, 57f, 120f, 70f, false, 54f, 54f, 0.8f);
+        AddCurrencyDisplay(hud, coinValue, cashValue);
         var gearBtn = AddButton(hud, "SettingsButton", "home/Layer 751.png", 1602, 40, 136, 130);
 
         // bottom buttons
@@ -620,15 +764,17 @@ public static class SceneBuilder
         var shopBtn = AddButton(hud, "ShopButton", "home/shopping_cart_icon.png", 1705, 851, 163, 167);
 
         // modals
-        var settingsModal = BuildSettingsModal(canvas.transform, ui);
-        var menuModal = BuildMenuModal(canvas.transform, ui);
-        var shopModal = BuildShopModal(canvas.transform, ui);
-        var inventoryModal = BuildInventoryModal(canvas.transform, ui);
+        var settingsModal = BuildSettingsModal(safe, ui);
+        var menuModal = BuildMenuModal(safe, ui);
+        var shopModal = BuildShopModal(safe, ui);
+        var inventoryModal = BuildInventoryModal(safe, ui);
 
         WireScene(mapBtn, ui, "Maps");
         WireModal(gearBtn, ui, settingsModal);
         WireModal(invBtn, ui, inventoryModal);
         WireModal(shopBtn, ui, shopModal);
+        WireModal(coinAddBtn, ui, shopModal);
+        WireModal(cashAddBtn, ui, shopModal);
         WireModal(zone0, ui, menuModal);
         WireModal(zone2, ui, menuModal);
         WireModal(zone3, ui, menuModal);
@@ -649,39 +795,40 @@ public static class SceneBuilder
         var dim = new Color(0.45f, 0.45f, 0.45f, 1f);
         AddSprite(null, "map_0", "map/map.png", 0, 0, 0f, 0);
         var level1Building = AddSprite(null, "level_01_building_0", "map/level_01_building.png", 180, 333, -1f, 0);
-        level1Building.gameObject.AddComponent<BoxCollider2D>();
-        var levelEntry = level1Building.gameObject.AddComponent<LevelEntry>();
-        var entrySo = new SerializedObject(levelEntry);
-        entrySo.FindProperty("sceneName").stringValue = "Start";
-        entrySo.ApplyModifiedPropertiesWithoutUndo();
         AddSprite(null, "level_02_building_0", "map/level_02_building.png", 847, 574, -1f, 0).color = dim;
         AddSprite(null, "level_03_building_0", "map/level_03_building.png", 1520, 131, -1f, 0).color = dim;
         AddSprite(null, "level1_0", "map/level1.png", 269, 655, -2f, 0).gameObject.AddComponent<IdlePulse>();
         AddSprite(null, "level2_0", "map/level2.png", 979, 819, -2f, 0).color = dim;
         AddSprite(null, "level3_0", "map/level3.png", 1597, 484, -2f, 0).color = dim;
+        BuildLevelStars(1, 293.5f, 716f, Color.white);
+        BuildLevelStars(2, 991f, 880f, dim);
+        BuildLevelStars(3, 1647.5f, 570f, dim);
 
         CreateEventSystem();
         var ui = CreateUIManager();
         var canvas = CreateCanvas();
+        var safe = CreateSafeZone(canvas.transform);
 
-        var zones = CreateStretchRoot(canvas.transform, "LevelClickZones");
+        var zones = CreateStretchRoot(safe, "LevelClickZones");
+        var lv1 = AddHitButton(zones, "Level01Button", 180, 333, 407, 385, level1Building.transform);
         var lv2 = AddHitButton(zones, "Level02Button", 847, 560, 468, 325);
         var lv3 = AddHitButton(zones, "Level03Button", 1481, 131, 435, 470);
         lv2.gameObject.SetActive(false);
         lv3.gameObject.SetActive(false);
 
-        var hud = CreateStretchRoot(canvas.transform, "MapHUD");
+        var hud = CreateStretchRoot(safe, "MapHUD");
         hud.gameObject.AddComponent<HudIntroAnimator>();
         AddImage(hud, "PlayerAvatar", "home/player_avatar.png", 33, 20, 166, 188);
         AddImage(hud, "ProfilePanel", "home/profile_panel.png", 181, 41, 345, 158);
         AddImage(hud, "CoinCounter", "home/coin_counter.png", 687, 35, 307, 109);
         AddImage(hud, "CoinIcon", "home/coin_icon.png", 631, 32, 115, 116);
-        AddImage(hud, "CoinAdd", "home/add_button.png", 908, 62, 57, 55);
-        AddTmp(hud, "CoinValue", "1.250", fontBaloo, 54f, new Color(1f, 0.92f, 0.65f, 1f), 752f, 55f, 150f, 70f, false, 54f, 54f, 0.8f);
+        var coinAddBtn = AddButton(hud, "CoinAdd", "home/add_button.png", 908, 62, 57, 55);
+        var coinValue = AddTmp(hud, "CoinValue", "1.250", fontBaloo, 54f, new Color(1f, 0.92f, 0.65f, 1f), 752f, 55f, 150f, 70f, false, 54f, 54f, 0.8f);
         AddImage(hud, "CashCounter", "home/cash_counter.png", 1127, 37, 307, 109);
         AddImage(hud, "CashIcon", "home/cash_icon.png", 1064, 32, 154, 111);
-        AddImage(hud, "CashAdd", "home/add_button.png", 1349, 62, 57, 55);
-        AddTmp(hud, "CashValue", "150", fontBaloo, 54f, new Color(1f, 0.92f, 0.65f, 1f), 1224f, 57f, 120f, 70f, false, 54f, 54f, 0.8f);
+        var cashAddBtn = AddButton(hud, "CashAdd", "home/add_button.png", 1349, 62, 57, 55);
+        var cashValue = AddTmp(hud, "CashValue", "150", fontBaloo, 54f, new Color(1f, 0.92f, 0.65f, 1f), 1224f, 57f, 120f, 70f, false, 54f, 54f, 0.8f);
+        AddCurrencyDisplay(hud, coinValue, cashValue);
         var gearBtn = AddButton(hud, "SettingsButton", "home/Layer 751.png", 1602, 40, 136, 130);
 
         AddImage(hud, "HomeButtonBase", "map/home_button.png", 66, 849, 171, 184);
@@ -691,18 +838,64 @@ public static class SceneBuilder
         AddImage(hud, "ShopButtonBase", "home/inventory_button.png", 1700, 880, 171, 184);
         var shopBtn = AddButton(hud, "ShopButton", "home/shopping_cart_icon.png", 1705, 851, 163, 167);
 
-        var settingsModal = BuildSettingsModal(canvas.transform, ui);
-        var shopModal = BuildShopModal(canvas.transform, ui);
-        var inventoryModal = BuildInventoryModal(canvas.transform, ui);
+        var settingsModal = BuildSettingsModal(safe, ui);
+        var shopModal = BuildShopModal(safe, ui);
+        var inventoryModal = BuildInventoryModal(safe, ui);
 
+        WireScene(lv1, ui, "Start");
         WireScene(homeBtn, ui, "Home");
         WireModal(gearBtn, ui, settingsModal);
         WireModal(invBtn, ui, inventoryModal);
         WireModal(shopBtn, ui, shopModal);
+        WireModal(coinAddBtn, ui, shopModal);
+        WireModal(cashAddBtn, ui, shopModal);
 
         EditorSceneManager.MarkSceneDirty(scene);
         EditorSceneManager.SaveScene(scene, path);
         return "Maps rebuilt";
+    }
+
+    static SpriteRenderer AddScaledSprite(Transform parent, string name, string rel, float centerX, float centerY, float width, float height, float z, Color color)
+    {
+        var sr = AddSprite(parent, name, rel, 0f, 0f, z, 0);
+        if (sr.sprite != null)
+        {
+            var native = sr.sprite.rect;
+            sr.transform.position = new Vector3((centerX - 960f) / 100f, (540f - centerY) / 100f, z);
+            sr.transform.localScale = new Vector3(width / native.width, height / native.height, 1f);
+        }
+        sr.color = color;
+        return sr;
+    }
+
+    static void BuildLevelStars(int level, float left, float top, Color tint)
+    {
+        const float w = 56f;
+        const float h = 51f;
+        const float gap = 6f;
+        const float bgW = 64f;
+        const float bgH = 59f;
+        var root = new GameObject("Level" + level + "Stars");
+        var stars = new SpriteRenderer[3];
+        for (var i = 0; i < stars.Length; i++)
+        {
+            var centerX = left + i * (w + gap) + w * 0.5f;
+            var centerY = top + h * 0.5f;
+            AddScaledSprite(root.transform, "Level" + level + "StarBg" + (i + 1), "win/star_icon_white.png", centerX, centerY, bgW, bgH, -3f, tint);
+            stars[i] = AddScaledSprite(root.transform, "Level" + level + "Star" + (i + 1), "win/star_empty.png", centerX, centerY, w, h, -3.1f, tint);
+        }
+        var display = root.AddComponent<MapStars>();
+        var so = new SerializedObject(display);
+        so.FindProperty("levelIndex").intValue = level;
+        so.FindProperty("filledSprite").objectReferenceValue = LoadSprite("win/star_icon.png");
+        so.FindProperty("emptySprite").objectReferenceValue = LoadSprite("win/star_empty.png");
+        var arr = so.FindProperty("stars");
+        arr.arraySize = stars.Length;
+        for (var i = 0; i < stars.Length; i++)
+        {
+            arr.GetArrayElementAtIndex(i).objectReferenceValue = stars[i];
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
     }
 
     // ===================== DIALOG (ui_play) =====================
@@ -722,8 +915,9 @@ public static class SceneBuilder
         CreateEventSystem();
         var ui = CreateUIManager();
         var canvas = CreateCanvas();
+        var safe = CreateSafeZone(canvas.transform);
 
-        var root = CreateStretchRoot(canvas.transform, "DialogUI");
+        var root = CreateStretchRoot(safe, "DialogUI");
         var dialogueBox = AddImage(root, "DialogueBox", "ui_play/dialogue_box.png", 56, 657, 1810, 421);
         AddImage(root, "ArrowIcon", "ui_play/arrow_icon.png", 288, 707, 88, 57);
         var skipBtn = AddButton(root, "SkipButton", "ui_play/skip_button.png", 1628, 64, 157, 153);
@@ -756,8 +950,9 @@ public static class SceneBuilder
         cam.orthographicSize = 5.4f;
         CreateEventSystem();
         var canvas = CreateCanvas();
+        var safe = CreateSafeZone(canvas.transform);
 
-        var root = CreateStretchRoot(canvas.transform, "LoadingUI");
+        var root = CreateStretchRoot(safe, "LoadingUI");
         AddFullImage(root, "Background", "loading/bg_loading.png", false);
         AddImage(root, "Logo", "loading/logo.png", 633, 224, 646, 403);
         AddImage(root, "BowlBackground", "loading/thanh_loading.png", 726, 667, 468, 219);
@@ -818,12 +1013,14 @@ public static class SceneBuilder
         CreateEventSystem();
         var ui = CreateUIManager();
         var canvas = CreateCanvas();
+        var safe = CreateSafeZone(canvas.transform);
 
-        var root = CreateStretchRoot(canvas.transform, "StartUI");
+        var root = CreateStretchRoot(safe, "StartUI");
         AddFullImage(root, "Background", "ui_start/bg_blur.png", false);
         AddImage(root, "LevelPopup", "ui_start/level_popup.png", 376, 238, 1229, 718);
         AddImage(root, "LevelHeader", "ui_start/level_panel.png", 528, 97, 857, 216);
-        AddImage(root, "LevelTitle", "ui_start/LEVEL1.png", 820, 184, 288, 71);
+        var levelTitle = AddImage(root, "LevelTitle", null, 820, 184, 288, 71);
+        levelTitle.sprite = LoadNamedSprite("ui_start/LEVEL1.png", "LEVEL1_full");
         AddImage(root, "ChefCharacter", "ui_start/female_chef_character.png", 627, 308, 237, 565);
         AddImage(root, "FoodCard", "ui_start/food_card.png", 934, 319, 500, 491);
         AddImage(root, "FoodImage", "ui_start/food_image.png", 978, 330, 407, 340);
@@ -1051,10 +1248,16 @@ public static class SceneBuilder
         CreateEventSystem();
         var ui = CreateUIManager();
         var canvas = CreateCanvas();
+        var safe = CreateSafeZone(canvas.transform);
 
-        var root = CreateStretchRoot(canvas.transform, "PlayUI");
-        canvas.gameObject.AddComponent<PlaySceneAnimator>();
-        var gameController = canvas.gameObject.AddComponent<PlayGameController>();
+        var root = CreateStretchRoot(safe, "PlayUI");
+        safe.gameObject.AddComponent<PlaySceneAnimator>();
+        var gameController = safe.gameObject.AddComponent<PlayGameController>();
+        var gameSo = new SerializedObject(gameController);
+        gameSo.FindProperty("levelIndex").intValue = 1;
+        gameSo.FindProperty("starFilledSprite").objectReferenceValue = LoadSprite("win/star_icon.png");
+        gameSo.FindProperty("starEmptySprite").objectReferenceValue = LoadSprite("win/star_empty.png");
+        gameSo.ApplyModifiedPropertiesWithoutUndo();
         AddImage(root, "Background", "ui_play2/bg.png", -2, -20, 1922, 1080);
         AddRaw(root, "BackgroundBottom", "ui_play2/bg.png", 0, 1060, 1920, 20, new Rect(0f, 0f, 1f, 20f / 1080f));
 
@@ -1085,6 +1288,23 @@ public static class SceneBuilder
         AddImage(root, "ChiliInPot", "ui_play2/red_chili.png", 984, 464, 131, 162);
         AddImage(root, "PepperInPot", "ui_play2/pepper.png", 700, 335, 351, 258);
         AddImage(root, "SaltInPot", "ui_play2/salt.png", 719, 367, 286, 211);
+
+        var steamRoot = CreateStretchRoot(root, "CookingSteam");
+        var steamMaterial = EnsureSteamMaterial();
+        for (var i = 0; i < CookingSteam.PuffCount; i++)
+        {
+            var puff = AddImage(steamRoot, "Steam" + (i + 1), "ui_play2/White steam/Smoke oil.png", 0f, 0f, 612f, 586f);
+            puff.color = new Color(1f, 1f, 1f, 0f);
+            puff.material = steamMaterial;
+        }
+        var steam = steamRoot.gameObject.AddComponent<CookingSteam>();
+        var steamSo = new SerializedObject(steam);
+        steamSo.FindProperty("spineOrigin").vector2Value = new Vector2(902f, 600f);
+        steamSo.FindProperty("spineScale").floatValue = 0.42f;
+        steamSo.FindProperty("peakAlpha").floatValue = 1f;
+        steamSo.ApplyModifiedPropertiesWithoutUndo();
+        steam.ApplyAt(0.8f);
+
         var powerOnBtn = AddButton(root, "StovePowerButton", "ui_play2/stove_power_button_on.png", 1056, 715, 100, 103);
 
         // right ingredient panel
@@ -1145,13 +1365,13 @@ public static class SceneBuilder
         }
 
         // modals
-        var winModal = BuildWinModal(canvas.transform, ui);
-        var lossModal = BuildLossModal(canvas.transform, ui);
+        var winModal = BuildWinModal(safe, ui);
+        var lossModal = BuildLossModal(safe, ui);
 
         WireScene(backBtn, ui, "Start");
 
-        var tutorialModal = BuildTutorialModal(canvas.transform);
-        var tutorialController = canvas.gameObject.AddComponent<PlayTutorialController>();
+        var tutorialModal = BuildTutorialModal(safe);
+        var tutorialController = safe.gameObject.AddComponent<PlayTutorialController>();
         var tutorialSo = new SerializedObject(tutorialController);
         tutorialSo.FindProperty("tutorialModal").objectReferenceValue = tutorialModal;
         tutorialSo.FindProperty("tutorialButton").objectReferenceValue = tutorialButton;

@@ -16,6 +16,11 @@ public class PlayGameController : MonoBehaviour
     [SerializeField] private float beefCookDelay = 8f;
     [SerializeField] private float beefCookFade = 0.8f;
 
+    [Header("Stars")]
+    [SerializeField] private int levelIndex = 1;
+    [SerializeField] private Sprite starFilledSprite;
+    [SerializeField] private Sprite starEmptySprite;
+
     private class StepInfo
     {
         public string source;
@@ -42,6 +47,7 @@ public class PlayGameController : MonoBehaviour
     private Image water2Image;
     private Image beefImage;
     private Image beefCookedImage;
+    private Image[] winStarImages;
 
     private float barLeft;
     private float barWidth;
@@ -107,6 +113,15 @@ public class PlayGameController : MonoBehaviour
 
         winModal = transform.Find("WinModal") != null ? transform.Find("WinModal").gameObject : null;
         lossModal = transform.Find("LossModal") != null ? transform.Find("LossModal").gameObject : null;
+        if (winModal != null)
+        {
+            winStarImages = new[]
+            {
+                GetImageIn(winModal.transform, "StarLeft"),
+                GetImageIn(winModal.transform, "StarMid"),
+                GetImageIn(winModal.transform, "StarRight"),
+            };
+        }
 
         waterImage = GetImage("Water");
         water2Image = GetImage("Water2");
@@ -150,6 +165,12 @@ public class PlayGameController : MonoBehaviour
     private Image GetImage(string name)
     {
         var t = playUi.Find(name);
+        return t != null ? t.GetComponent<Image>() : null;
+    }
+
+    private static Image GetImageIn(Transform parent, string name)
+    {
+        var t = parent.Find(name);
         return t != null ? t.GetComponent<Image>() : null;
     }
 
@@ -543,7 +564,26 @@ public class PlayGameController : MonoBehaviour
             return;
         }
         finished = true;
+        var stars = Mathf.Clamp(3 - mistakes, 1, 3);
+        PlayerData.SetStars(levelIndex, stars);
+        ApplyWinStars(stars);
         StartCoroutine(WinRoutine());
+    }
+
+    private void ApplyWinStars(int stars)
+    {
+        if (winStarImages == null)
+        {
+            return;
+        }
+        for (var i = 0; i < winStarImages.Length; i++)
+        {
+            if (winStarImages[i] == null)
+            {
+                continue;
+            }
+            winStarImages[i].sprite = i < stars ? starFilledSprite : starEmptySprite;
+        }
     }
 
     private IEnumerator WinRoutine()

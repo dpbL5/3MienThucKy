@@ -5,6 +5,8 @@ using UnityEngine.UI;
 
 public static class UISound
 {
+    private const float ClickVolume = 1.4f;
+
     private static AudioSource source;
     private static readonly Dictionary<string, AudioClip[]> groups = new Dictionary<string, AudioClip[]>();
     private static readonly List<Button> hooked = new List<Button>();
@@ -48,7 +50,7 @@ public static class UISound
         button.onClick.AddListener(() => Play("click"));
     }
 
-    public static void Play(string group)
+    public static void Play(string group, float volumeScale = 1f)
     {
         if (source == null) return;
 
@@ -68,6 +70,6 @@ public static class UISound
 
         if (clips.Length == 0) return;
 
-        source.PlayOneShot(clips[Random.Range(0, clips.Length)]);
+        source.PlayOneShot(clips[Random.Range(0, clips.Length)], volumeScale * (group == "click" ? ClickVolume : 1f));
     }
 }
